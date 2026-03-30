@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>المركز التقني الذكي</title>
+<style>
+/* ===== عام ===== */
+* { box-sizing:border-box; margin:0; padding:0; font-family:'Tahoma', sans-serif; }
+body { background: linear-gradient(135deg,#0f172a,#1e293b); color:white; direction:rtl; min-height:100vh; }
+.container { max-width:900px; margin:20px auto; padding:20px; background: rgba(15,23,42,0.95); border-radius:15px; box-shadow:0 0 20px rgba(0,0,0,0.5); }
+h1 { text-align:center; margin-bottom:20px; color:#38bdf8; font-size:2em; }
+h3 { margin:15px 0; color:#facc15; font-size:1.2em; }
+
+input, select, button { width:100%; padding:12px; margin:8px 0; border:none; border-radius:10px; font-size:16px; }
+input, select { background:#1e293b; color:white; }
+button { background:#22c55e; color:white; font-weight:bold; cursor:pointer; transition:0.3s; }
+button:hover { background:#16a34a; }
+
+/* الخدمات */
+.services { display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:10px; margin:10px 0; }
+.service { background:#334155; padding:15px; border-radius:12px; text-align:center; cursor:pointer; transition:0.3s; font-size:16px; }
+.service:hover, .service.active { background:#38bdf8; color:black; }
+
+/* التقييم */
+.stars span { font-size:28px; cursor:pointer; transition:0.2s; }
+.stars span:hover, .stars span.active { color:gold; }
+
+/* المجموع والتحذير */
+.total { margin:10px 0; font-size:18px; color:#facc15; font-weight:bold; }
+.warning { color:red; font-weight:bold; margin:10px 0; display:none; text-align:center; }
+
+/* سهم العودة للأعلى */
+.topBtn { position:fixed; bottom:20px; right:20px; background:#38bdf8; padding:15px; border-radius:50%; cursor:pointer; display:none; font-size:22px; box-shadow:0 4px 6px rgba(0,0,0,0.3); transition:0.3s; z-index:1000; }
+.topBtn:hover { background:#0ea5e9; }
+
+/* زر واتساب ثابت */
+.whatsappBtn { position:fixed; bottom:80px; right:20px; background:#25D366; padding:15px; border-radius:50%; cursor:pointer; font-size:24px; color:white; box-shadow:0 4px 6px rgba(0,0,0,0.3); transition:0.3s; z-index:1000; }
+.whatsappBtn:hover { background:#1ebe57; }
+
+/* تجاوب للجوال */
+@media screen and (max-width:600px){
+  h1 { font-size:1.5em; }
+  .service { font-size:14px; padding:12px; }
+  input, select, button { font-size:14px; padding:10px; }
+  .stars span { font-size:22px; }
+}
+</style>
+</head>
+<body>
+
+<!-- نموذج تسجيل دخول المدير -->
+<div class="container" id="adminLogin">
+  <h3>تسجيل دخول المدير</h3>
+  <input type="text" id="adminName" placeholder="اسم المدير">
+  <input type="tel" id="adminPhone" placeholder="رقم المدير">
+  <button onclick="loginAdmin()">دخول</button>
+  <div id="adminWarn" style="color:red; margin-top:10px; display:none;">بيانات غير صحيحة</div>
+</div>
+
+<!-- لوحة التحكم للمدير -->
+<div class="container" id="adminPanel" style="display:none;">
+  <h2>لوحة التحكم</h2>
+  <div style="display:flex; gap:10px; flex-wrap:wrap;">
+    <div style="background:#1e293b;padding:15px;border-radius:10px">
+      عدد الطلبات: <span id="ordersCount">0</span>
+    </div>
+    <div style="background:#1e293b;padding:15px;border-radius:10px">
+      الأرباح: <span id="totalProfit">0</span> $
+    </div>
+  </div>
+  <br>
+  <button onclick="addEmployee()">إضافة موظف</button>
+  <hr>
+  <div id="data"></div>
+</div>
+
+<!-- نموذج بيانات الزبون -->
+<div class="container" id="registerForm" style="display:none;">
+  <h1>المركز التقني الذكي</h1>
+  <h3>سجل بياناتك قبل الدخول</h3>
+  <input type="text" id="userName" placeholder="اسمك">
+  <input type="tel" id="userPhone" placeholder="رقم هاتفك">
+  <select id="userCountry" onchange="updateCurrency()">
+    <option value="">اختر بلدك</option>
+    <option value="Jordan">الأردن</option>
+    <option value="Egypt">مصر</option>
+    <option value="Saudi Arabia">السعودية</option>
+    <option value="UAE">الإمارات</option>
+    <option value="USA">الولايات المتحدة</option>
+    <option value="Other">أخرى</option>
+  </select>
+  <button onclick="saveUser()">متابعة</button>
+</div>
+
+<!-- المحتوى الرئيسي للزبون -->
+<div class="container" id="mainContent" style="display:none;">
+  <h3>اختر خدماتك</h3>
+  <div class="services">
+    <div class="service" data-usd="14" onclick="toggleService(this,'🌐 مواقع',14)">🌐 مواقع 14$</div>
+    <div class="service" data-usd="21" onclick="toggleService(this,'📊 Excel',21)">📊 Excel 21$</div>
+    <div class="service" data-usd="21" onclick="toggleService(this,'🎨 لوجو',21)">🎨 لوجو 21$</div>
+    <div class="service" data-usd="28" onclick="toggleService(this,'🐍 Python',28)">🐍 Python 28$</div>
+    <div class="service" data-usd="14" onclick="toggleService(this,'🖧 شبكات',14)">🖧 شبكات 14$</div>
+    <div class="service" data-usd="21" onclick="toggleService(this,'📡 تقوية',21)">📡 تقوية 21$</div>
+    <div class="service" data-usd="21" onclick="toggleService(this,'⚡ إنترنت',21)">⚡ إنترنت 21$</div>
+    <div class="service" data-usd="14" onclick="toggleService(this,'📄 تقارير',14)">📄 تقارير 14$</div>
+  </div>
+
+  <h3>قيّم الخدمة</h3>
+  <div class="stars">
+    <span onclick="rate(1)">★</span>
+    <span onclick="rate(2)">★</span>
+    <span onclick="rate(3)">★</span>
+    <span onclick="rate(4)">★</span>
+    <span onclick="rate(5)">★</span>
+  </div>
+
+  <div class="total">المجموع: <span id="total">0</span></div>
+  <div class="warning" id="warn">⚠ يجب الضغط على زر "متابعة" أولاً قبل إرسال الطلب!</div>
+
+  <button id="sendBtn" onclick="sendOrder()" disabled>إرسال الطلب على واتساب</button>
+  <button onclick="resetUser()">تغيير بياناتك</button>
+</div>
+
+<div class="topBtn" onclick="scrollTopPage()">⬆</div>
+<div class="whatsappBtn" onclick="sendOrder()">💬</div>
+
+<script>
+let total=0, selectedServices=[], rating=0, userCurrency='USD', exchangeRate=1, saved=false;
+const adminData = {name:"احمد", phone:"0797090812"};
+let employees = [];
+let ordersCount=0, totalProfit=0;
+
+// تسجيل دخول المدير
+function loginAdmin(){
+  let name=document.getElementById("adminName").value.trim();
+  let phone=document.getElementById("adminPhone").value.trim();
+  if(name===adminData.name && phone===adminData.phone){
+    document.getElementById("adminLogin").style.display="none";
+    document.getElementById("adminPanel").style.display="block";
+    addEmployee("بسام","0785305117");
+    updateAdminStats();
+    document.getElementById("registerForm").style.display="block";
+  } else { document.getElementById("adminWarn").style.display="block"; }
+}
+
+function addEmployee(name, phone){
+  if(name && phone){ employees.push({name, phone}); displayEmployees(); } 
+  else {
+    let empName=prompt("ادخل اسم الموظف:"), empPhone=prompt("ادخل رقم الموظف:");
+    if(empName && empPhone){ employees.push({name:empName, phone:empPhone}); displayEmployees(); }
+  }
+}
+
+function displayEmployees(){
+  let dataDiv=document.getElementById("data");
+  dataDiv.innerHTML="<h3>الموظفين:</h3>";
+  if(employees.length===0){ dataDiv.innerHTML+="<p>لا يوجد موظفين</p>"; return; }
+  employees.forEach((emp,i)=>{ dataDiv.innerHTML+=`<p>${i+1} - ${emp.name} | ${emp.phone}</p>`; });
+}
+
+function updateAdminStats(){
+  document.getElementById("ordersCount").innerText=ordersCount;
+  document.getElementById("totalProfit").innerText=totalProfit.toFixed(2)+' $';
+}
+
+function updateCurrency(){
+  const country=document.getElementById("userCountry").value;
+  let rates={"Jordan":0.71,"Egypt":30,"Saudi Arabia":3.75,"UAE":3.67,"USA":1,"Other":1};
+  let currencies={"Jordan":"JOD","Egypt":"EGP","Saudi Arabia":"SAR","UAE":"AED","USA":"USD","Other":"USD"};
+  exchangeRate=rates[country]||1;
+  userCurrency=currencies[country]||'USD';
+  document.querySelectorAll(".service").forEach(s=>{
+    const usd=parseFloat(s.dataset.usd);
+    s.innerText=s.innerText.split(' ')[0]+" "+(usd*exchangeRate).toFixed(2)+' '+userCurrency;
+  });
+  displayTotal();
+}
+
+function saveUser(){
+  let name=document.getElementById("userName").value.trim();
+  let phone=document.getElementById("userPhone").value.trim();
+  let country=document.getElementById("userCountry").value;
+  if(!name || !phone || !country){ alert("رجاءً عبّي جميع البيانات"); return; }
+  document.getElementById("registerForm").style.display="none";
+  document.getElementById("mainContent").style.display="block";
+  updateCurrency(); saved=true; document.getElementById("sendBtn").disabled=false;
+}
+
+function resetUser(){
+  document.getElementById("mainContent").style.display="none";
+  document.getElementById("registerForm").style.display="block";
+  total=0; selectedServices=[]; rating=0; displayTotal(); saved=false;
+  document.getElementById("sendBtn").disabled=true; document.getElementById("warn").style.display="none";
+  document.querySelectorAll(".service").forEach(s=>s.classList.remove("active"));
+  document.querySelectorAll(".stars span").forEach(s=>s.classList.remove("active"));
+}
+
+function toggleService(el,name,usdPrice){
+  el.classList.toggle("active");
+  const price=usdPrice*exchangeRate;
+  let index=selectedServices.findIndex(s=>s.name===name);
+  if(index>=0){ selectedServices.splice(index,1); total-=price; }
+  else{ selectedServices.push({name, price}); total+=price; }
+  displayTotal();
+}
+
+function displayTotal(){ document.getElementById("total").innerText=total.toFixed(2)+' '+userCurrency; }
+
+function rate(num){
+  rating=num;
+  document.querySelectorAll(".stars span").forEach((s,i)=>s.classList.toggle("active", i<num));
+}
+
+function sendOrder(){
+  if(!saved){ document.getElementById("warn").style.display="block"; return; }
+  document.getElementById("warn").style.display="none";
+  if(selectedServices.length===0){ alert("اختر خدمة على الأقل"); return; }
+  let name=document.getElementById("userName").value.trim();
+  let phone=document.getElementById("userPhone").value.trim();
+  let country=document.getElementById("userCountry").value;
+  let servicesText=selectedServices.map(s=>`${s.name} ${s.price.toFixed(2)} ${userCurrency}`).join(" | ");
+  let message=`طلب جديد:
+الاسم: ${name}
+رقم الهاتف: ${phone}
+البلد: ${country}
+الخدمات:
+${servicesText}
+عدد النجوم: ${rating}
+المجموع: ${total.toFixed(2)} ${userCurrency}`;
+  window.open(`https://wa.me/962797090812?text=${encodeURIComponent(message)}`);
+  ordersCount++; totalProfit+=total; updateAdminStats();
+}
+
+window.onscroll=function(){ document.querySelector(".topBtn").style.display=window.scrollY>200?"block":"none"; };
+function scrollTopPage(){ window.scrollTo({top:0, behavior:'smooth'});}
+</script>
+</body>
+</html>
